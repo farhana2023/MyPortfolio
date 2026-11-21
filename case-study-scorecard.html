@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case Study: Hospital Quality Scorecard</title>
+  <meta name="description" content="Which Ontario hospital corporations are worse than the province on readmission, ED time and in-hospital sepsis, 2021-22 to 2025-26. SQL Server and Power BI on public CIHI data.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="name" href="index.html">Farhana Islam</a>
+      <nav><a href="index.html#project">Overview</a><a href="index.html#skills">Skills</a><a href="index.html#contact">Contact</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <article class="case">
+      <h1>Ontario hospital quality scorecard</h1>
+      <p class="lead">Which Ontario hospital corporations perform worse than the province on readmission, emergency department time and in-hospital sepsis, and how has that changed from 2021–22 to 2025–26?</p>
+      <dl class="meta">
+        <div><dt>Problem</dt><dd>Hospital indicators are public but spread over hundreds of thousands of rows. A quality manager needs one view that says where to look first.</dd></div>
+        <div><dt>My role</dt><dd>Solo project: data cleaning, SQL, analysis, Power BI dashboard and write-up.</dd></div>
+        <div><dt>Tools</dt><dd>SQL Server (T-SQL), Power BI (Power Query, DAX), pandas for an independent check.</dd></div>
+        <div><dt>Data</dt><dd>CIHI Indicator Library, public aggregate data. No personal health information.</dd></div>
+      </dl>
+
+      <h2>1. Headline</h2>
+      <div class="callout"><strong>7 of 65</strong> Ontario hospital corporations were worse than the province on 2 or more of 3 indicators in 2025–26, and <strong>27</strong> on at least one. All 7 are academic teaching hospitals; The Ottawa Hospital is the only one flagged on all three.</div>
+      <!-- SCREENSHOT SLOT 1: replace images/scorecard.png with the real full-dashboard export (1280 x 720 PNG) -->
+      <figure><img src="images/scorecard.png" alt="One-page Power BI dashboard: 4 KPI cards for Ontario, a table of 65 hospital corporations coloured by flag, and 3 trend charts" width="1280" height="720"><figcaption>The Power BI dashboard, 2025–26. Cards show Ontario; the table shows every hospital, sorted by number of worse flags.</figcaption></figure>
+
+      <h2>2. The dashboard</h2>
+      <p>One page for a manager with two minutes. Slicers for Ontario Health region and size band; 4 cards with the Ontario value, change from last year and a 5-year sparkline; a table of 65 hospitals coloured Worse / Similar / Better; and 3 trend charts that show the selected hospital against Ontario.</p>
+
+      <h2>3. Indicators and data</h2>
+      <ul>
+        <li><strong>Outcomes:</strong> CIHI All Patients Readmitted to Hospital, risk-adjusted 30-day rate per 100.</li>
+        <li><strong>Access:</strong> CIHI Total Time Spent in Emergency Department for Admitted Patients, 90th percentile in hours.</li>
+        <li><strong>Patient safety:</strong> CIHI In-Hospital Sepsis, risk-adjusted rate per 1,000 discharges. I planned to use Hospital Harm, but it is not in the Indicator Library export, so I used sepsis instead.</li>
+        <li>Source: one CIHI <a href="https://www.cihi.ca/en/access-data-and-reports/indicator-library/download-indicator-data">Indicator Library</a> export (refreshed August to September 2026). All three indicators are published at the hospital <strong>corporation</strong> level, so no name matching across sources was needed.</li>
+        <li>Years: 2021–22 to 2025–26, the five years all three indicators share (ED time starts in 2021–22).</li>
+      </ul>
+
+      <h2>4. Cleaning and data quality</h2>
+      <ul>
+        <li>Loaded all 6,836 Ontario rows as text first, then typed them in a staging layer, so nothing was lost to conversion errors.</li>
+        <li><code>Metric value</code> is text with thousands commas (<code>"4,629.7"</code>), and fiscal years use an en dash. Both are parsed in SQL.</li>
+        <li>Kept Corporation level, Main metric = Yes, 3 indicators, 5 years. Result: 975 rows (65 hospitals × 3 indicators × 5 years) plus 15 Ontario benchmark rows.</li>
+        <li>Dropped the Centre for Addiction and Mental Health: a specialty hospital that reports ED time only.</li>
+        <li>Kept 4 CIHI-suppressed sepsis values as rows with no value, so the hospital still appears; they are excluded from counts and ranks.</li>
+        <li>Checks: no duplicate keys, every hospital has every indicator for every year, and an independent recount from the raw CSV gives the same flag counts.</li>
+      </ul>
+      <p>Full step-by-step log with row counts: <a href="https://github.com/farhana2023">cleaning-log.md on GitHub</a><!-- REPO LINK: change to https://github.com/farhana2023/REPO-NAME/blob/main/docs/cleaning-log.md -->.</p>
+
+      <h2>5. Method</h2>
+      <ul>
+        <li><strong>Readmission and sepsis:</strong> a hospital is "worse" when its whole 95% confidence interval is above the Ontario rate, and "better" when it is wholly below.</li>
+        <li><strong>ED time:</strong> CIHI publishes no interval, so "worse" means the slowest quarter (above the 75th percentile) of Ontario corporations that year. This is a relative rule, not a statistical test.</li>
+        <li><strong>Trend:</strong> "clearly changed" means the 2021–22 and 2025–26 intervals do not overlap.</li>
+        <li>Size bands (Large, Medium, Small) are terciles of expected readmissions, a volume proxy. The file has no CIHI peer group mapping.</li>
+        <li>Rates are CIHI's published risk-adjusted values; I did not recalculate them.</li>
+      </ul>
+
+      <h2>6. Findings (2025–26 unless stated)</h2>
+      <ol>
+        <li><strong>Seven hospitals stand out on more than one indicator:</strong> The Ottawa Hospital (all three), Hamilton Health Sciences, London Health Sciences Centre, Sinai Health, Sunnybrook, Unity Health Toronto and University Health Network.</li>
+        <li><strong>Readmission is rising.</strong> Ontario went from 9.5 to 10.2 per 100 since 2021–22. 11 hospitals got clearly worse; none got clearly better.</li>
+        <li><strong>Sepsis is falling.</strong> Ontario went from 5.3 to 3.7 per 1,000. 17 hospitals clearly improved; 1 clearly worsened (Georgian Bay General).</li>
+        <li><strong>ED time for admitted patients peaked in 2022–23</strong> at 45.0 hours (90th percentile) and is down to 38.3. Five hospitals were in the slowest quarter every year: Lakeridge, Niagara, Peterborough Regional, Trillium and William Osler.</li>
+        <li><strong>Flags concentrate in large hospitals.</strong> Of 22 large hospitals, 7 are worse on readmission and 6 on sepsis; of 21 small hospitals, 2 and 0. Small hospitals have wide intervals, so a flag is harder to earn there.</li>
+        <li><strong>Longer ED time does not go with higher readmission</strong> across hospitals (r = −0.09, n = 65).</li>
+      </ol>
+      <!-- SCREENSHOT SLOT 2: replace images/trends.png with the real export, The Ottawa Hospital selected (1280 x 720 PNG) -->
+      <figure><img src="images/trends.png" alt="The same dashboard with The Ottawa Hospital selected: trend charts show its readmission, ED time and sepsis from 2021-22 to 2025-26 against the Ontario line" width="1280" height="720"><figcaption>The Ottawa Hospital selected in the table: its three trend lines against Ontario, 2021–22 to 2025–26.</figcaption></figure>
+
+      <h2>7. Limitations</h2>
+      <ul>
+        <li>Teaching hospitals treat more complex patients. Risk adjustment may not remove all of that, so the teaching-hospital pattern may partly reflect case mix.</li>
+        <li>By design about 16 hospitals are flagged on ED time every year, whatever the provincial level.</li>
+        <li>Size bands are not CIHI peer groups (for example, Sinai Health lands in Medium).</li>
+        <li>Aggregate public data shows where a hospital differs, not why. I used CIHI's published rates and did not recalculate them.</li>
+        <li>The ED cut-off changed during the project: an early mockup flagged hospitals more than 20% above Ontario. I replaced it with the slowest-quarter rule because a fixed percentage had no basis. All numbers here use the final rule.</li>
+      </ul>
+
+      <h2>8. Privacy and data handling</h2>
+      <ul>
+        <li>Only public, aggregate data published by CIHI. No patient-level records, so no personal health information was collected, stored or shared.</li>
+        <li>CIHI suppresses small counts to protect privacy. I kept those 4 cells as blanks and did not estimate them.</li>
+        <li>The raw CIHI export is not republished in the project repository; the README explains how to download it.</li>
+      </ul>
+
+      <h2>9. Recommendation</h2>
+      <p>A quality team should start with readmission: it is rising across the province and 11 hospitals are clearly worse than four years ago. With record-level DAD data, the next analysis would split readmissions by diagnosis group and discharge destination to see which patients drive the increase. For a fairer comparison, I would also rerun the flags within CIHI peer groups.</p>
+
+      <p class="links"><!-- REPO LINKS: change both hrefs to https://github.com/farhana2023/REPO-NAME/... once the repo exists -->
+      <a href="https://github.com/farhana2023">One-page briefing (PDF)</a> <a href="https://github.com/farhana2023">View on GitHub</a> <a href="index.html">Back to portfolio</a></p>
+    </article>
+  </main>
+  <footer class="wrap">Based on public aggregate CIHI data. Analysis is my own and not endorsed by CIHI or any hospital.</footer>
+</body>
+</html>
