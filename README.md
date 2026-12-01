@@ -9,7 +9,7 @@ Plain HTML and CSS for GitHub Pages. No build step, no cost.
 | `index.html` | Home page |
 | `case-study-scorecard.html` | Scorecard case study |
 | `styles.css` | Shared styles, light and dark mode |
-| `images/scorecard.png`, `images/trends.png` | Power BI screenshots. The files there now are grey placeholders: replace them with your own (1280 x 720 PNG). `scorecard.png` = whole dashboard, no hospital selected; `trends.png` = The Ottawa Hospital clicked in the table |
+| `images/scorecard.png` | Real Power BI dashboard screenshot (1302 x 721, The Ottawa Hospital selected), added 2026-11-18 |
 | `resume.pdf` | Your resume (you add this) |
 
 Do **not** upload the rest of this folder. It is working material, not site content:
@@ -18,7 +18,7 @@ Do **not** upload the rest of this folder. It is working material, not site cont
 - `_drafts/`: unfilled templates (wait times, HL7/FHIR), moved out of the site on 2026-11-17. Anything uploaded is public even if not linked.
 
 ## Placeholders left to fill
-GitHub account: **farhana2023** (confirmed 2026-11-18). Project repo name not decided: search both HTML files for `REPO LINK` and update those links once it exists. Screenshots: search for `SCREENSHOT SLOT`.
+GitHub account: **farhana2023** (confirmed 2026-11-18). Project repo name not decided: search both HTML files for `REPO LINK` and update those links once it exists.
 
 `index.html` (v3, 2026-11-17) is a short 5-section page with ONE featured project (wait times and occupancy). Yellow `[bracket]` highlights are facts still to supply; add `images/wait-times-dashboard.png`. The scorecard case study stays as a small "Also built" link. The earlier multi-project version is saved in `_drafts/index-v2-multi-project.html`.
 Check with: search the uploaded files for `[`.
